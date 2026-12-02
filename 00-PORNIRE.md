@@ -21,7 +21,7 @@
 ## Pasul 1 — folderele (de mână, o dată)
 
 - **Pe ce:** rădăcina ta (de exemplu `/c/projects-ai` în Git Bash) și contul tău de GitHub. După: —. Sunt comenzi de foldere, nu cod de proiect.
-- **Dacă ai deja foldere cu aceleași nume** (un folder de lucru vechi, proiecte mai vechi numite `agentic-online-shop`, `agentic-online-school` sau `agentic-online-library`, proiecte personale clonate în folderul trusei): în fiecare, `git status --short` și `git log @{u}..HEAD --oneline` trebuie să fie goale; dacă nu, comiți și împingi întâi, altfel munca rămâne doar pe disc. Apoi le muți din cale, în rădăcină, cu `mv <folder> vechi-<folder>`; proiectele personale le muți lângă folderul de lucru, nu înăuntru. Folderele `vechi-*` nu se mai deschid cu Claude: sub folderul de lucru numele `agentic-online-shop`, `agentic-online-school`, `agentic-online-library` sunt doar ale cursului, altfel Claude le citește pe amândouă.
+- **Dacă ai deja foldere cu aceleași nume** (un folder de lucru vechi, proiecte mai vechi numite `agentic-online-shop`, `agentic-online-school` sau `agentic-online-library`, proiecte personale clonate în folderul trusei): în fiecare, `git status --short` și `git log @{u}..HEAD --oneline` trebuie să fie goale; dacă nu, comiți și împingi întâi, altfel munca rămâne doar pe disc. Apoi le muți din cale, în rădăcină, cu `mv <folder> vechi-<folder>`; proiectele personale nu țin de curs: pot rămâne unde sunt (lista albă din `.gitignore` le ignoră), iar fișele nu cer nimic pe ele. Folderele `vechi-*` nu se mai deschid cu Claude: sub folderul de lucru numele `agentic-online-shop`, `agentic-online-school`, `agentic-online-library` sunt doar ale cursului, altfel Claude le citește pe amândouă.
 - **Comenzile** (din rădăcină):
   - `git clone https://github.com/<contul-tau>/agentic-toolkit`
   - apoi, din folderul de lucru: `git clone https://github.com/<contul-tau>/agentic-online-shop`, la fel pentru `agentic-online-school` și `agentic-online-library`, fără al doilea argument.
@@ -29,7 +29,7 @@
 - **Plantat:** — (nu e piesă).
 - **Gata când:**
   - `git -C agentic-online-shop remote -v` → `agentic-online-shop`; la fel pentru `agentic-online-school` și `agentic-online-library`; niciun remote nu arată un repo vechi;
-  - `ls` în folderul de lucru → fără foldere `vechi-*` și fără proiecte personale; `ls` în rădăcină → folderul de lucru și, dacă a fost cazul, `vechi-*`;
+  - `ls` în folderul de lucru → fără foldere `vechi-*`; cele trei proiecte ale cursului sunt acolo; `ls` în rădăcină → folderul de lucru și, dacă a fost cazul, `vechi-*`;
   - `ls -d agentic-online-shop/online-shop-client-* | wc -l` → `1` (modelul tău are un singur client);
   - `git -C agentic-online-shop status --short`, `git -C agentic-online-school status --short`, `git -C agentic-online-library status --short` → goale.
 

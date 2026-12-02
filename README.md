@@ -43,7 +43,6 @@ Dacă ceva e greșit, îi spui ce e greșit și de ce. Repari REGULA din piesă 
 | `04-PLUGINS-CI.md` | marketplace, plugin `agentic-toolkit`, CI pe PR | Pluginuri + nginx |
 | `05-MCP.md` | server MCP și Claude Code ca client | MCP |
 | `06-RAG.md` | RAG | RAG |
-| `PROIECTUL-TAU.md` | o probă pe fișă, pe proiectul tău personal | — |
 
 Ordinea e fixă: fiecare fișă folosește piesele celei dinainte.
 
