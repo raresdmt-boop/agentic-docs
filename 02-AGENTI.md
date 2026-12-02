@@ -54,6 +54,8 @@ Frontmatter-ul unui agent: `name`, `description` (spune când se folosește și 
 - **Indiciu:** lecția Agenți, T2 (cine alege agentul) și T3 (limita e pe agent, nu pe sesiune: ce aprobi la permisiuni face sesiunea principală).
 - **PR:** trusa (`reviewer.md`).
 
+> **La tine:** nu ai niciun agent real: `reviewer` și ceilalți patru se scriu de la zero, iar singurul agent din trusă, `example-agent.md`, a plecat la `01`, pasul 17. `review-ui` e o comandă pornită doar de tine (`/review-ui`), nu un agent, și rămâne neatins; `reviewer` nu pornește de la el și nu-l citește.
+
 ## Pasul 2 — `tester`, doar în `src/test`
 
 - **Pe ce:** `probe-shop`, ramura `probe/tester`. După: lecția Agenți.
@@ -203,6 +205,8 @@ Frontmatter-ul unui agent: `name`, `description` (spune când se folosește și 
   - `sed -n 1,15p .claude/agents/client-builder.md` → `skills:` cu skill-ul de ecran al stack-ului tău;
   - la cele două cereri din „Plantat” refuză și trimite la `backend-builder` și la `tester`; `git -C probe-shop status --short` → gol.
 - **PR:** trusa.
+
+> **La tine:** `skills:` la `client-builder` e `react-screen`, skill-ul care a ieșit din `01`, pasul 12. `ls .claude/agents` trebuie să arate exact cele cinci fișiere; dacă mai apare `example-agent.md`, îl scoți cu `git rm`, cu motivul în PR.
 
 ---
 

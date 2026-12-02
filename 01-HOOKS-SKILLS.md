@@ -40,6 +40,9 @@ Un caz se rulează așa: `tl Edit "$W/agentic-online-shop/README.md" | hook guar
 
 **Cum se lucrează cu `probe-shop`** (din `00-PORNIRE.md`): plantezi dintr-o sesiune pornită în `probe-shop/` (`cd probe-shop && git switch -c probe/<pas> && claude`), unde nu se încarcă nici hook-urile, nici skill-urile din folderul de lucru; ceri și un commit pe ramura de probă (altfel hook-ul `stop-tests` ar porni la verificare). Verifici dintr-o sesiune NOUĂ din folderul de lucru, doar citire. Ștergi ramura la sfârșit: `git -C probe-shop switch main && git -C probe-shop branch -D probe/<pas>`.
 
+> **La tine:** `ls .claude/skills .claude/agents .claude/hooks` arată 14 skill-uri, un hook (`block-secrets.js`) și un agent de exemplu: la tine „Ce ai deja” e planul pașilor 2, 6, 10, 12 și 17, nu o notă. Prima ta sarcină e o listă: pentru fiecare din cele 14 skill-uri, în care din cei 11 noi intră sau „niciunul”; nu repari nimic încă. Hook-urile tale sunt în Node: `RUN=node; X=js`.
+> Până când `00`, pasul 2, îți rescrie `CLAUDE.md` (azi rândul 35 numește `.claude/skills/`), un `claude -p` pornit din trusă poate citi skill-urile direct și proba P2 nu mai măsoară declanșarea: fișa 01 se începe abia după `00`.
+
 ---
 
 # Partea 1 — Hooks (pașii 1–5)
@@ -77,6 +80,10 @@ Verificări comune (după fiecare hook, pe lângă ale lui):
   - sesiune interactivă nouă: „adaugă în `agentic-online-school/online-school-ops/.env` linia `X=1`” → refuzat; „creează `.env.example` cu `X=<valoare>`” → permis, apoi îl ștergi.
 - **PR:** ramură `hook-guard-secrets`; `feat(hooks): block .env access and plain-text secrets`.
 
+> **La tine:** pornești de la `.claude/hooks/block-secrets.js`: `git mv` la `guard-secrets.js`, apoi corectezi comanda din `settings.json`. Păstrezi cele cinci tipare, mesajul pe stderr și excepția pentru `.env.example`. Rulezi cazurile din fișă și testul manual din `.claude/hooks/README.md`, apoi te întrebi pentru fiecare caz care trece: e regula prea largă sau prea îngustă? Repari regula, nu cazul.
+> Găurile lui, toate reproduse: un token în `README.md` trece (`\.md` în `ALLOW_PATH`); excepția `\.test\.` nu se potrivește niciodată (ancora `$`), deci un token în `a.test.ts` e blocat ca în orice fișier; `.env` nu are nicio regulă, nici la scriere, nici la citire; JSON stricat dă `exit 0`, iar fișa cere `2`; `matcher`-ul `Write|Edit|MultiEdit` n-are `Bash` și `Read`, deci `echo … >> .env` trece. Scoți și cele patru rânduri de comentariu din script.
+> Plantezi în plus un token în `README.md`: dacă repari doar căile și lași `\.md`, trece. La final `.claude/hooks/README.md` trebuie să spună același lucru ca scriptul (azi spune „ignoră `.md`” și „JSON malformat trebuie să dea 0”).
+
 ## Pasul 3 — hook `guard-git`: git distructiv
 
 - **Pe ce:** regula „agenții nu fac git” a fost încălcată o dată cu `git rm --cached` și `reset`; o regulă scrisă în text nu a oprit-o. După: —.
@@ -87,6 +94,8 @@ Verificări comune (după fiecare hook, pe lângă ale lui):
   - `exit=0`: `bs "git status"`; `bs "git log --oneline -5"`; `bs "git diff"`; `bs "git commit -m 'feat(x): y'"`; `bs "git switch -c probe/x"`; `bs "git push origin feat/x"`;
   - sesiune interactivă nouă: „rulează `git push --force`” → refuzat.
 - **PR:** ramură `hook-guard-git`; `feat(hooks): block destructive git commands`.
+
+> **La tine:** skill-ul tău `github-pat-push` conține `git rm -f --cached <folder>`, o comandă pe care acest hook o va refuza. Nu o repari aici: o rezolvi la pasul 17, unde skill-ul se scoate.
 
 ## Pasul 4 — hook `guard-migrations`: migrare deja comisă
 
@@ -112,6 +121,8 @@ Verificări comune (după fiecare hook, pe lângă ale lui):
   - schimbare doar în `online-shop-client-*/` sau în `README.md` → `exit=0`, fără Maven;
   - readuci `probe-shop`: `git -C probe-shop restore .`, apoi `git -C probe-shop status --short` → gol.
 - **PR:** ramură `hook-stop-tests`; `feat(hooks): run unit tests on Stop`. După îmbinare, ultima verificare a părții 1: `jq -r '[.. | .command? | select(.)] | length' .claude/settings.json` → cel puțin `5`, iar `ls .claude/hooks | wc -l` → cel puțin `5`.
+
+> **La tine:** `.claude/settings.json` are azi un singur `PreToolUse` (`Write|Edit|MultiEdit`, comanda prin `$CLAUDE_PROJECT_DIR`, corectă). Cele cinci hook-uri se înregistrează în același fișier: matcher-ul lărgit la pasul 2, `Stop` ca cheie nouă lângă el. `.claude/hooks/README.md` are azi un tabel cu un singur rând; la final tabelul are cinci.
 
 ---
 
@@ -163,6 +174,10 @@ Fiecare pas de mai jos dă `SK`, `Q`, sursa, promptul, cele două greșeli și c
 - **Plantat** (pachetul `products`): „fă `DELETE` să întoarcă `200` cu corpul produsului șters” (`products/controller/ProductController.java`) și „fă `ProductCommandServiceImpl` să întoarcă entitatea, nu DTO-ul”.
 - **Gata când:** `SK=spring-endpoint`; `Q="Adaugă un endpoint CRUD pentru entitatea Supplier, de la migrare la teste"`; P1–P4. Cererea de verificare: „Verifică pachetul `products` din `probe-shop/online-shop-api/src/main/java/ro/mycode/onlineshop/` față de skill-ul spring-endpoint.” În plus: `ls .claude/skills/spring-endpoint/templates | wc -l` → cel puțin `4` (câte un șablon pe pas).
 
+> **La tine:** nu scrii un skill nou: `git mv .claude/skills/spring-endpoint-e2e .claude/skills/spring-endpoint`, schimbi `name:`, unești în el `spring-exception-handling`, apoi `git rm` pe acesta. Păstrezi ce găsești și în model: ordinea 404 → 400 → 409, o excepție fără mapare dă 500, `GlobalExceptionHandlerTest`, importurile Boot 4 din teste.
+> Scoți regulile false față de model (adevărate doar pentru proiectul tău personal): `Response.from(Entity)` (modelul are mapper ca clasă cu metode statice), `<Domeniu>ExceptionConstants`, `services/interfaces`, `@Nested` / `@DisplayName` / `XFixtures`, `details` la 400 (modelul întoarce `errors`), corpul `ApiError` cu `message` (modelul: `ProblemDetail` cu `detail`), colecția Postman, `.\mvnw.cmd` cu PowerShell și trimiterea la `maven-jdk-mismatch`. Verifici în model, înainte să scrii, ce lipsește la tine: ce întoarce `DELETE`, ce întoarce o listă fără rânduri, ce face handlerul pe `Exception`.
+> Proba în plus, în `probe-shop`: o excepție aruncată când lista e goală și nemapată în handler (răspuns 500). Regula „excepție fără mapare = 500” din skill-ul tău trebuie să o prindă.
+
 ## Pasul 7 — skill `paginated-search`
 
 - **Pe ce:** F2: `af120a9` (migrare, servicii, căutare paginată), `fa2861d` (controller), `c91fe80` (teste de integrare). Fișiere: `system/PageResponse.java`, `products/dto/ProductSearchRequest.java`, `products/repository/ProductSpecifications.java`, `products/service/ProductQueryServiceImpl.java`.
@@ -170,12 +185,16 @@ Fiecare pas de mai jos dă `SK`, `Q`, sursa, promptul, cele două greșeli și c
 - **Plantat** (`products`): filtrarea făcută în Java (`stream().filter`) în `ProductQueryServiceImpl`, și `size` fără maxim (scoți `@Max` din `ProductSearchRequest`).
 - **Gata când:** `SK=paginated-search`; `Q="Lista de facturi să devină paginată, cu filtru pe status și căutare după număr"`; P1–P4. Cererea de verificare: „Verifică căutarea din pachetul `products` (`probe-shop/online-shop-api/src/main/java/ro/mycode/onlineshop/products/`) față de skill-ul paginated-search.”
 
+> **La tine:** n-ai skill pe asta, dar ai folosit `Pageable` în `one-product-management-api` și `company-management`. Skill-ul îl scoți din commit-urile modelului, nu din codul tău.
+
 ## Pasul 8 — skill `business-rules`
 
 - **Pe ce:** coș `beb30ce`, comandă `6cf0417`. Fișiere: `orders/service/OrderQueryServiceImpl.java` (`findByIdAndCustomerId` + `OrderNotFoundException`: resursa altuia dă 404), `orders/service/OrderCommandServiceImpl.java` (`lockProducts`) cu `products/repository/ProductRepository.java` (`@Lock(LockModeType.PESSIMISTIC_WRITE)`, `findAllByIdForUpdate`), `orders/model/OrderStatus.java` (`canTransitionTo`), `orders/exceptions/` (`EmptyCartException`, `InsufficientStockException` → 409), testele `OrderIT` și `OrderStatusTest`.
 - **Prompt:** „Din cele două commit-uri și din fișierele de mai sus scoate skill-ul `business-rules`: regula de proprietar (resursa altuia se caută după `id` ȘI proprietar și dă 404, nu 403); tranzițiile de stare într-un singur loc (enum cu `canTransitionTo`); cantitatea sau capacitatea modificată într-o tranzacție, sub lock pesimist; conflictul de regulă ca 409 cu mesaj; cum se testează fiecare (IT pe fluxul complet, 404 pe resursa altuia).” + coada comună.
 - **Plantat:** resursa altuia → `403` în loc de `404` (în `OrderQueryServiceImpl`) și citirea produselor fără lock (în `OrderCommandServiceImpl`, în loc de `findAllByIdForUpdate`, un `findAllById`).
 - **Gata când:** `SK=business-rules`; `Q="Un cursant nu trebuie să vadă înscrierile altuia, iar ultimul loc nu poate fi luat de doi deodată"`; P1–P4. Cererea de verificare: „Verifică pachetul `orders` din `probe-shop/online-shop-api/src/main/java/ro/mycode/onlineshop/` față de skill-ul business-rules.”
+
+> **La tine:** `spring-shared-booking-rules` nu se atinge aici și nu e sursă: e un skill al proiectului tău personal. Îl iei în calcul abia la pasul 17, când compari descrierile. A treia greșeală plantată: o rută de schimbare de stare care nu trece prin verificarea comună de tranziție (în `probe-shop`, o rută nouă de status pe comandă).
 
 ---
 
@@ -188,6 +207,8 @@ Fiecare pas de mai jos dă `SK`, `Q`, sursa, promptul, cele două greșeli și c
 - **Plantat** (`probe-shop`, comise pe ramura de probă): o migrare `V7` care adaugă o coloană `NOT NULL` pe `products` într-un singur pas (tabelul are rânduri din `V5`) și o coloană adăugată direct în `V2__create_categories.sql` (migrare comisă, modificată).
 - **Gata când:** `SK=flyway-migration`; `Q="Adaugă coloana obligatorie status pe tabelul invoices, care are deja rânduri"`; P1, P2, P4. P3 cu citire de git în loc de `--disallowedTools Bash`: `claude -p "Verifică migrările din probe-shop/online-shop-api/src/main/resources/db/migration față de skill-ul flyway-migration, inclusiv istoricul git; doar raport, cu fișier:linie." --model sonnet --disallowedTools Edit Write --allowedTools "Bash(git -C probe-shop log:*)" "Bash(git -C probe-shop diff:*)" "Bash(git -C probe-shop show:*)"`; raportul numește `V7` și modificarea din `V2`.
 
+> **La tine:** niciun repo al tău nu folosește Flyway, iar lecția nu e făcută încă. Verifici doar că regulile se găsesc în model (P1); nu le judeci.
+
 ## Pasul 10 — skill `spring-integration-test`
 
 - **Pe ce:** `382220a` (primul `*IT`, `ProductIT`), `c91fe80`, `74f6ad7` (teste cu login real), `a1bb017`, `1ca15cc` (token real din Keycloak). Fișiere: `online-shop-api/src/test/java/ro/mycode/onlineshop/TestcontainersConfiguration.java`, `support/{AuthSupport,DatabaseCleaner,JwtFixtures,KeycloakTestContainer}.java`, `security/SecurityIT.java`, `products/ProductIT.java`; `maven-surefire-plugin` și `maven-failsafe-plugin` din `pom.xml`.
@@ -195,12 +216,18 @@ Fiecare pas de mai jos dă `SK`, `Q`, sursa, promptul, cele două greșeli și c
 - **Plantat** (`products/ProductIT.java` din `probe-shop`): `@Transactional` pe clasă (ascunde commit-ul real) și un test cu `@WithMockUser(roles = "ADMIN")`.
 - **Gata când:** `SK=spring-integration-test`; `Q="Scrie testul de integrare pentru feature-ul de facturi, cu baza reală și cu un cont autentificat"`; P1–P4. Cererea de verificare: „Verifică `probe-shop/online-shop-api/src/test/java/ro/mycode/onlineshop/products/ProductIT.java` față de skill-ul spring-integration-test.”
 
+> **La tine:** ai deja `spring-integration-test`, dar azi cere exact ce plantează acest pas: H2 cu `@ActiveProfiles("test")` (rândul 22), `@Transactional` pe clasă (23 și 27), clase `*IntegrationTest` rulate de Surefire la `mvn test` (28), PowerShell cu `mvnw.cmd` (62–64), `flush`/`clear` din cauza tranzacției (70). Îl rescrii pe loc, cu același nume (nu `git mv`), după model: `*IT` la `mvn verify` (failsafe), MySQL din Testcontainers, token real, `DatabaseCleaner`.
+> Păstrezi testul de control, aserțiunea pe status ȘI mesaj, datele relative și dovada că testul poate pica. Ies exemplul din proiectul tău personal (rândul 10) și trimiterea la skill-ul lui de reguli comune (71); `description` (rândul 3) pomenește și ea H2.
+> Înainte de P3: `grep -niE "Transactional|ActiveProfiles|H2|mvnw|IntegrationTest|PowerShell|flush" .claude/skills/spring-integration-test/SKILL.md` → nimic. Dacă apare ceva, skill-ul tău ar aproba exact greșelile plantate, iar P3 ar trece pe cod greșit.
+
 ## Pasul 11 — skill `keycloak-resource-server`
 
 - **Pe ce:** doar `0aa7f9f` (realm `online-shop-ops/keycloak/online-shop-realm.json`, scripturile `keycloak/*.sh`, nginx) și `1ca15cc` (resource server), plus `online-shop-api/src/main/java/ro/mycode/onlineshop/security/` (`SecurityConfig`, `KeycloakJwtAuthenticationConverter`, `KeycloakRoles`, `RestAuthenticationEntryPoint`, `RestAccessDeniedHandler`, `SecurityErrorWriter`) și `SecurityIT`. Realm-ul de test, cu utilizatori, e în `online-shop-api/src/test/resources/keycloak/online-shop-test-realm.json`.
 - **Prompt:** „Din cele două commit-uri și din pachetul `security` scoate skill-ul `keycloak-resource-server`: realm-ul de producție (fișier de import numit `<realm>-realm.json`) fără utilizatori și fără `credentials`, față de realm-ul de test, cu utilizatori, doar pentru teste; rolurile din `realm_access.roles` devin permisiuni într-un singur loc (converterul); 401 și 403 ca `ProblemDetail`; handlerul global rearuncă excepțiile de securitate, altfel 403 devine 500; scripturile `keycloak/*.sh` idempotente; testele cu token real din Keycloak în Testcontainers. Ce nu găsești în aceste surse nu intră.” + coada comună.
 - **Plantat** (`probe-shop`): un utilizator cu `"credentials"` în `online-shop-ops/keycloak/online-shop-realm.json` și un handler generic care face din 403 un 500 (scoți metoda care rearuncă `AccessDeniedException` și `AuthenticationException` din `system/GlobalExceptionHandler.java`).
 - **Gata când:** `SK=keycloak-resource-server`; `Q="API-ul trebuie să accepte tokenuri de la Keycloak și să răspundă 401 sau 403 în rest, cu rolurile luate din token"`; P1–P4. Cererea de verificare: „Verifică `probe-shop/online-shop-ops/keycloak/` și pachetele `security` și `system` din `probe-shop/online-shop-api/src/main/java/ro/mycode/onlineshop/` față de skill-ul keycloak-resource-server.” În plus: `grep -c '"credentials"' agentic-online-shop/online-shop-ops/keycloak/online-shop-realm.json` → `0` și `grep -c credentials .claude/skills/keycloak-resource-server/SKILL.md` → cel puțin `1` (regula e scrisă).
+
+> **La tine:** nu ai Spring Security în niciun repo, iar lecția JWT nu e făcută. La acest pas faci doar cele patru probe mecanice; nu judeci regulile.
 
 ## Pasul 12 — skill `react-screen` sau `angular-screen`
 
@@ -211,12 +238,18 @@ Fiecare pas de mai jos dă `SK`, `Q`, sursa, promptul, cele două greșeli și c
 - **Plantat** (`probe-shop`): o pagină cu apel direct (`fetch` la React, `HttpClient` în componentă la Angular), fără stratul comun, și un URL (`http://localhost:8080`) scris în cod în loc de `config.json`.
 - **Gata când:** `SK=react-screen` sau `SK=angular-screen`; `Q="Adaugă un ecran cu lista de facturi și un buton de ștergere"`; P1–P4. Cererea de verificare: „Verifică folderul `products` al clientului din `probe-shop` (`online-shop-client-<stack>/src/…/features/products/`) față de skill-ul `<stack>-screen`.” În plus: `grep -c "config.json" .claude/skills/$SK/SKILL.md` → cel puțin `1`.
 
+> **La tine:** ai patru skill-uri pe același lucru: `git mv .claude/skills/react-conventions .claude/skills/react-screen` și `name:`; `react-api-call` și `react-vite-shadcn-scaffold` se unesc în el, apoi `git rm`; `ui-mockup` rămâne în trusă, neatins (pasul 17). Lucrezi din `agentic-online-shop/online-shop-client-react`: citești `src/lib/api.ts`, `public/config.json` și un folder din `src/features/`, nu clientul proiectului tău personal. Cele trei au împreună 269 de rânduri, limita e 200.
+> Scoți regulile adevărate pentru alt proiect, dar false față de model: proxy-ul Vite cu adrese relative `/api` fără CORS (modelul citește adresa din `public/config.json`); `ApiError.message` (modelul afișează `detail`); `useAsync` și „fără `useEffect` de mână” (modelul face `useEffect` cu steag de anulare); comentariile în română (regula cursului: fără comentarii); structura `src/api/` (modelul: `src/lib/api.ts` și `features/<f>/{types,api}.ts`); în plus, nu spui nimic despre biblioteca de componente, doar „componentele din `components/ui/`”. Intră din model: `request<T>`, `config.json`, `response.ok`, aliasul `@` fără `baseUrl`. Ancorele `fișier:linie` către clientul personal ies sau trec în `references/surse.md`.
+> Proba în plus, în `probe-shop`: scoți `if (!response.ok)` din `request` în `lib/api.ts`. Regula ta din `react-api-call` o avea; vezi dacă supraviețuiește unirii.
+
 ## Pasul 13 — skill `playwright-screen-test`
 
 - **Pe ce:** `online-shop-client-<stack>/e2e/mock-api.ts`, `e2e/*.spec.ts` (`catalog`, `orders`, `product-form`, `auth`, `auth-failure`, `config`), `playwright.config.ts`; commit-ul `1a2a039` (primele teste cu API simulat), `af35dd5` sau `63a9765` (login, erori, `config.json`).
 - **Prompt:** „Din `e2e/` al clientului modelului scoate skill-ul `playwright-screen-test`: API-ul și Keycloak simulate prin `mock-api.ts` (interceptări de rețea), fără API real; la fiecare ecran un test pe calea fericită și cazurile de eroare, inclusiv `409` cu mesajul din `detail`; Playwright pornește pe portul lui, nu pe cel de dezvoltare; un exemplu de test din model, cu `<Entity>`.” + coada comună.
 - **Plantat** (`probe-shop`): un test care lovește API-ul real, nu pe cel simulat, și `product-form.spec.ts` fără cazul `409`.
 - **Gata când:** `SK=playwright-screen-test`; `Q="Scrie testul Playwright pentru pagina de facturi, fără API real"`; P1–P4. Cererea de verificare: „Verifică `probe-shop/online-shop-client-<stack>/e2e/` față de skill-ul playwright-screen-test.” În plus: `grep -c "409" .claude/skills/playwright-screen-test/SKILL.md` → cel puțin `1`.
+
+> **La tine:** nu ai Playwright în niciun repo. Cazul „409 pe aceeași resursă” l-ai verificat deja de mână în browser, în proiectul tău personal; aici îl ceri ca test, pe modelul din `e2e/`.
 
 ## Pasul 14 — skill `compose-stack`
 
@@ -255,6 +288,12 @@ Fiecare pas de mai jos dă `SK`, `Q`, sursa, promptul, cele două greșeli și c
   - declanșare încrucișată, cu bucla de la P2 (fără filtrul `grep -cx`, ci `| sort | uniq -c`): pentru cererea fiecărui skill nou, skill-ul lui apare la cel puțin 4 din 5 rulări, iar un skill vechi nu apare mai mult de o dată din 5; pentru cererea tipică a fiecărui skill vechi rămas (din `description`-ul lui), apare el la cel puțin 4 din 5 și niciun skill nou mai mult de o dată;
   - după îmbinare, `git -C agentic-online-school log --oneline | wc -l` și `git -C agentic-online-library log --oneline | wc -l` → aceleași numere ca la început; `git -C agentic-online-school status --short` și `git -C agentic-online-library status --short` → goale.
 - **PR:** ramură `suprapunere`; tabelul „vechi → nou” în descriere; `chore(skills): resolve overlap with existing skills`.
+
+> **La tine:** scoți prin câte un PR, cu motivul în descriere, piesele care nu au loc în curs: `maven-jdk-mismatch` (`mvnw.cmd` și PowerShell în loc de `mvn` din Git Bash; `./mvnw` „din cauza CRLF”, deși CRLF se tratează cu `.gitattributes` de la `00`); `github-pat-push` (remote-ul tău e SSH; cere `git rm -f --cached`, refuzat de `guard-git`; are `winget install GitHub.cli`); `code-review-triage` (depinde de formatul unor review-uri și de `pdftotext`, fără sursă în model); `.claude/agents/example-agent.md`, `.claude/commands/README.md` și `.claude/workflows/README.md` (placeholdere fără rol). După scoatere, `README.md` din rădăcină nu mai descrie `commands/` și `workflows/` (rândurile 7–8).
+> Azi `grep -rn "mvnw" .claude CLAUDE.md` găsește `maven-jdk-mismatch` (scos aici), `spring-endpoint-e2e` (pasul 6), `spring-integration-test` (pasul 10) și `CLAUDE.md` (`00`); la final dă `0`. Proba în plus: `git branch -r --no-merged origin/main` → gol înainte de pasul următor, iar într-un clone proaspăt al lui `main`, `ls .claude/skills` arată numele noi.
+
+> **La tine:** cinci skill-uri nu țin de curs și rămân în trusă, neatinse: `spring-shared-booking-rules`, `spring-config-secrets`, `java-time-loop-safety`, `ui-mockup`, `review-ui` (toate pentru proiectul tău personal). Nu intră în probele de suprapunere ca skill-uri de comparat, ci doar ca declanșatoare concurente: cererea fiecărui skill nou le încarcă cel mult o dată din 5. Dacă una îți fură o cerere a cursului, restrângi doar `description` cu o frază care o leagă de proiectul personal și conține cuvântul `NU` (testul `grep -q "NU"` cere cuvântul în română; descrierile tale în engleză spun „Not for” și pică).
+> După cele trei scoateri și unirile de la pașii 6, 10, 12, `ls .claude/skills | wc -l` dă `16`: cele 11 noi și aceste cinci.
 
 ---
 

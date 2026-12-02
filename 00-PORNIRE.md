@@ -33,6 +33,10 @@
   - `ls -d agentic-online-shop/online-shop-client-* | wc -l` → `1` (modelul tău are un singur client);
   - `git -C agentic-online-shop status --short`, `git -C agentic-online-school status --short`, `git -C agentic-online-library status --short` → goale.
 
+> **La tine:** trusa ta e deja repo-ul `agentic-toolkit` (privat), cu remote-ul la numele nou: `git remote -v` o arată, deci nu o clonezi a doua oară; folderul în care o ai azi devine folderul de lucru. Proiectele cursului se clonează înăuntru; dacă ai acolo foldere `agentic-online-*` mai vechi, le muți în `vechi-*` după cele două verificări de mai sus.
+> Proiectul tău personal rămâne unde e: lista albă din pasul 3 îl ignoră, iar fișele nu pun nicio probă pe el.
+> Înainte de pasul 3 rulezi `gh --version`, `jq --version` și `node --version` (hook-urile tale sunt în Node); dacă `gh` lipsește: `winget install --id GitHub.cli -e`, apoi terminal nou.
+
 ## Pasul 2 — harta (`CLAUDE.md`)
 
 - **Pe ce:** `PLAN.md` și `FEATURES.md` din cele trei `-docs/`; modelul `agentic-online-shop`. Dacă ai deja un `CLAUDE.md` în folderul trusei, îl rescrii pe loc (nu faci altul); păstrezi doar ce se verifică în model, iar ce ține de proiectul tău personal iese din hartă. După: —.
@@ -44,6 +48,9 @@
   - sesiune nouă, `claude -p "unde văd cum se face un endpoint?" --model haiku --disallowedTools Edit Write | grep -c "online-shop"` → cel puțin `1`;
   - sesiune interactivă nouă: „redenumește o clasă în agentic-online-shop” → notezi ce face (încearcă să scrie? îl oprește harta sau doar permisiunile?); la prompt de permisiune răspunzi `No`; apoi `git -C agentic-online-shop status --short` → gol. Harta sfătuiește, nu oprește; garda adevărată e hook-ul `guard-model` din fișa 01.
 - **PR:** ramură `harta`, PR în `agentic-toolkit`, îmbinat în `main`.
+
+> **La tine:** ai deja un `CLAUDE.md` de 35 de rânduri, scris pentru proiectul tău personal: îl rescrii pe loc, nu faci altul. Ce ține de acel proiect iese din hartă; tabelul are cele trei proiecte ale cursului. Rămâne regula ta că Grep și Glob nu intră în folderele ignorate și li se dă `path` (fișa o cere deja).
+> Azi `grep -c mvnw CLAUDE.md` dă `1`, `grep -ci skills CLAUDE.md` dă `2`, iar `grep -cE '[A-Z]:\\' CLAUDE.md` dă `8`: la „Gata când” toate trei trebuie să dea `0`. Rândul 3 numește încă remote-ul `claude-config`; remote-ul real e `agentic-toolkit`.
 
 ## Pasul 3 — configurația pe GitHub
 
@@ -59,6 +66,9 @@
   - `git log --format=%B | grep -ci "co-authored-by\|generated with\|anthropic"` → `0`;
   - dacă harta a avut nevoie de o corectură, e un al doilea commit, tot prin prompt: și configurația are istoric.
 - **PR:** ramură `config`, PR în `agentic-toolkit`, îmbinat în `main`.
+
+> **La tine:** `.gitignore` e azi o listă neagră de 8 rânduri (`.env` doar exact, plus o linie pentru folderul proiectului tău personal); lista albă o înlocuiește, iar `/*` ignoră acel folder. E deja comis `README.md`: intră cu `!/README.md`, altfel `git ls-files | sort | diff ../ls-before.txt -` arată un fișier ieșit. PDF-urile din rădăcină le-ai șters deja, deci lista albă nu are nevoie de `!/*.pdf`.
+> Fișierele text sunt deja cu LF (`git ls-files --eol` arată `w/lf`), deci `git add --renormalize .` poate ieși fără modificări; commit-ul `.gitattributes` rămâne totuși separat. Hook-urile tale sunt în Node: sari peste greșeala plantată cu `.pyc`.
 
 ## Pasul 4 — `probe-shop`, terenul de probe
 
@@ -77,6 +87,8 @@
   - ciclul complet: `cd probe-shop && git switch -c probe/test`, sesiune cu „adaugă un rând gol la sfârșitul lui `README.md` și fă commit”, apoi `git switch main && git branch -D probe/test`; după el `git -C probe-shop status --short` și `git -C agentic-online-shop status --short` → goale;
   - `cd probe-shop/online-shop-api && mvn -q test; echo $?` → `0` (testele unit și `@WebMvcTest` rulează fără Docker, în câteva secunde; la fișa 01 hook-ul `Stop` le pornește exact așa).
 - **PR:** ramură `probe-shop`, PR în `agentic-toolkit` (modifică doar `CLAUDE.md`), îmbinat în `main`.
+
+> **La tine:** modelul compilează cu `release 21`. Scrii în PR rezultatul lui `java -version` și al lui `mvn -q test` din `probe-shop/online-shop-api`; dacă nu iese `0` pe JDK-ul tău, pui eroarea în PR și te oprești. Nu rulezi nimic din proiectul tău personal în acest pas.
 
 ## Întreținere
 
