@@ -1,98 +1,74 @@
-# AI toolkit — Java: ce ai de făcut
+# Curs agentic — ce ai de făcut
 
-Cursul „AI toolkit — Java”. Lucrezi agentic: nu scrii cod, agentul scrie tot. Scopul e să înveți unelte AI (hook, skill, agent, workflow, plugin, MCP, RAG) folosindu-le pe proiecte reale. Fișele sunt în acest repo, `agentic-docs`; fiecare are pașii ei.
+Scopul: înveți să lucrezi agentic. Construiești features, iar din ele scoți uneltele AI (skill, subagent, hook, workflow, plugin, MCP). O unealtă apare doar după ce ai simțit nevoia ei: ai repetat ceva, ți s-a umplut sesiunea, agentul a încălcat o regulă.
 
-La final `online-school` și `online-library` sunt terminate, iar trusa (piesele) merge ca plugin, folosit din CI.
+**Regula cursului:** începi din proiectul tău, `booking`, unde știi tot. Dintr-un feature făcut acolo scoți o unealtă. Apoi ACEEAȘI unealtă o folosești în celelalte aplicații: `agentic-online-school` și `agentic-online-library`. `agentic-online-shop` e modelul: doar îl citești. O unealtă nefolosită în celelalte aplicații nu e gata. Dacă o unealtă are sens doar în `school` (căutarea paginată), pasul spune că acolo `school` e sursa și când o primește `booking`.
 
-## Rolul tău
+Pașii sunt în `PASI.md`. Primești acum start, A și B (F1) și F2; restul vine pas cu pas.
 
-1. scrii promptul: ținta din fișă, adaptată cu cuvintele tale, nu copiată orbește;
-2. ceri piesa (hook, skill, agent, workflow, plugin) tot prin prompt;
-3. plantezi cele două greșeli ale pasului, tot prin prompt, și vezi dacă piesa le prinde;
-4. rulezi TU „Gata când”, cu comenzile și codurile din fișă;
-5. citești diff-ul și decizi.
+## Reguli de lucru
 
-Nu editezi cod. Din fișa 02 codul backend îl scrie un subagent, iar sesiunea principală doar orchestrează: dă sarcina, citește raportul, decide. Ea scrie și întreține piesele (hartă, skill-uri, agenți, hook-uri); cod de proiect nu scrie niciodată. Cine scrie nu validează: cazurile de test le alegi tu, nu agentul care a scris piesa.
+1. Nu scrii cod de mână. Dacă ceva e greșit, îi spui agentului ce și de ce; dacă greșeala vine dintr-o unealtă, repari unealta, nu doar linia.
+2. „Gata când” îl rulezi TU, comandă cu comandă. Raportul agentului nu e dovadă. Ieșirile le lipești în descrierea PR-ului; un PR fără ele nu se îmbină.
+3. Un pas = o ramură + un PR, îmbinat înainte de pasul următor.
+4. Commit-uri în engleză, Conventional Commits, fără atribuire.
+5. Fișa nu se dă agentului: conține greșelile plantate. Stă în `C:\agentic-docs`, în afara folderului de lucru; fără `--add-dir`, fără lipit din ea. Promptul îl spui cu cuvintele tale.
+6. Tehnologia nouă o înveți tot agentic, în pas, fără lecție înainte. Pasul are „Nou aici”, „Înțelege întâi” (agentul îți arată în model și îți explică, fără să scrie cod) și „Dovada că ai înțeles” (comenzi rulate de tine și două fraze cu cuvintele tale). Nu aprobi cod pe care nu-l poți explica. Pe un pas e nou cel mult un lucru: ori o tehnologie, ori o unealtă AI.
+7. Windows: Git Bash; `./mvnw` în `booking`, `mvn` în proiectele cursului; Docker Desktop pornit înainte de `mvn verify`.
 
-Dacă ceva e greșit, îi spui ce e greșit și de ce. Repari REGULA din piesă sau din hartă, nu doar linia din cod, și rulezi aceeași probă într-o sesiune nouă.
+## Traseul
 
-## Forma unui pas
+| Pas | Ce construiești | Unealta AI care iese · de ce aici | Scoasă din | Folosită în |
+|---|---|---|---|---|
+| start | — | hartă `CLAUDE.md`: agentul nu știe ce e al tău și ce e model | cele patru proiecte | toți pașii; `booking/CLAUDE.md` separat |
+| A, B (F1) | rutele fără controller din F1 `booking` | **skill** `spring-endpoint`: ai scris același prompt a doua oară | `booking` (două rute) | restul rutelor F1 `booking` · `school` F1 · `library` F1 |
+| F2 | F2 în `school` și `library` | **subagent** `reviewer`: cine a scris a și verificat; regula verificată pe o rută și uitată pe alta | `booking` (rutele F1) | `school` · `library` |
+| F2 | căutarea paginată | **skill cu șabloane** `paginated-search`: aceeași căutare a doua oară | `school` (aici e sursa) | `library` F2 · `booking`: când contractul are liste paginate |
+| F3 | conturi și roluri | **subagenți** `builder` (+ `tester`): sesiunea se umple | se fixează la pas | — |
+| F4 | reguli de business | **hook-uri**: o regulă din hartă pe care agentul a încălcat-o; harta sfătuiește, hook-ul oprește | regulile încălcate, notate în PR-uri | toate |
+| U | ecranele | **skill** de ecran, apoi **workflow**: ecranele se repetă, pașii unui ecran sunt mereu aceiași | se fixează la pas | — |
+| O | compose, nginx, CI | **plugin**: trusa trebuie să meargă și în CI | toată trusa | toate |
+| F5 | server MCP | **MCP**: agentul are nevoie de datele aplicației, nu doar de cod | se fixează la pas | — |
+| F6 | asistent RAG | — (trusa întreagă, verificată) | — | — |
 
-**Pe ce** (sursa din model, hash-uri sau fișiere) · **Prompt** (text-țintă, de adaptat) · **Plantat** (două greșeli, unde pasul produce o piesă) · **Gata când** (comenzi și rezultate, rulate de tine) · **PR**.
+## Ce știi → ce e nou
 
-„După: lecția X” = o condiție: lecția de tehnologie o predă profesorul separat, în fișe nu se explică.
+Pornim de la ce știi: Spring Boot CRUD cu teste unit și `@WebMvcTest`, React + TypeScript + shadcn, skill-uri și hook-uri în Claude Code.
 
-## Bucla unui pas
-
-1. sesiune nouă din folderul de lucru; promptul tău;
-2. lucrul îl face agentul (de la fișa 02 un subagent); tu nu atingi codul;
-3. „Gata când”, rulat de tine, cu rezultatele în descrierea PR-ului;
-4. plantezi greșelile pe o ramură de unică folosință, într-o sesiune nouă ceri verificarea față de piesă, apoi ștergi ramura;
-5. dacă o greșeală trece, ceri repararea REGULII din piesă (nu doar a cazului) și repeți proba într-o sesiune nouă;
-6. PR, îmbinat în `main` înainte de pasul următor;
-7. trei rânduri în PR: ce a ieșit · ce nu a mers · ce schimbi în hartă sau în piesă.
-
-## Ordinea fișelor
-
-| Fișa | Ce înveți | După: lecția |
-|---|---|---|
-| `00-PORNIRE.md` | harta (`CLAUDE.md`), configurația pe GitHub, terenul de probe | — |
-| `01-HOOKS-SKILLS.md` | 5 hook-uri, 11 skill-uri (v0) | Skills, Hooks |
-| `02-AGENTI.md` | subagenți, `skills:` preîncărcate, delegare, reluare | Agenți · F1: Flyway + Testcontainers · F3a: Keycloak (dacă nu ai făcut JWT, lecția de JWT întâi) |
-| `03-WORKFLOWS.md` | workflows cu `args` și `schema` | client + Playwright |
-| `04-PLUGINS-CI.md` | marketplace, plugin `agentic-toolkit`, CI pe PR | Pluginuri + nginx |
-| `05-MCP.md` | server MCP și Claude Code ca client | MCP |
-| `06-RAG.md` | RAG | RAG |
-
-Ordinea e fixă: fiecare fișă folosește piesele celei dinainte.
-
-## Ce a făcut agentul (nu din raportul lui)
-
-- `git log --oneline` și `git show --stat <hash>`, din terminalul tău, în fiecare repo atins;
-- raportul lui comparat cu `git log` și cu `mvn verify` rulat de tine;
-- „Gata când” din fișă, rulat de tine;
-- regula: **raportul nu e dovadă**. Dacă o linie din raport nu se vede în `git log`, nu a fost făcută. Cu un skill preîncărcat în agent, rândul `Skill(...)` nu mai apare în sesiune: dovada că skill-ul a fost urmat sunt commit-urile cu mesajele lui.
-
-## Un pas = un PR
-
-- PR în fiecare repo atins (trusa; proiectul; `agentic-plugins` de la fișa 04), cu în descriere: promptul, ieșirile din „Gata când”, decizia ta.
-- PR-ul se îmbină în `main` înainte de pasul următor: o piesă rămasă pe o ramură nu se vede când pornești Claude de altundeva.
-- Mesajele de commit: în engleză, Conventional Commits.
-- Până la fișa 04 PR-urile nu au CI: verificarea e „Gata când”, rulat de tine.
-
-## Piese pe care le ai deja
-
-Dacă ai deja un skill, un agent sau un hook care face ce cere pasul: îl aduci la standard cu `git mv` (nume, `description`, structură), nu faci unul nou lângă el. Păstrezi o regulă doar dacă o găsești în model. Ce ține de proiectul tău personal iese din piesă și se reia în `PROIECTUL-TAU.md`. Hook-urile rămân în limbajul pe care îl ai deja (Node sau Python).
-
-## Windows
-
-- Git Bash pentru toate comenzile; verifici `jq --version`, apoi `node --version` sau `python --version`, după limbajul hook-urilor tale (dacă `python` deschide Microsoft Store, dezactivezi aliasul din „App execution aliases” sau instalezi Python).
-- `.gitattributes` din trusă forțează LF (`* text=auto eol=lf`); verifici cu `git ls-files --eol`: fișierele `.sh`, `.js`, `.py`, `.md` au `w/lf`.
-- Scripturile care rulează comenzi în containere (`docker compose exec …`): `MSYS_NO_PATHCONV=1` în față, altfel Git Bash strică căile (`/opt/...`).
-- `mvn`, nu `mvnw`.
-- Docker Desktop pornit înainte de orice `mvn verify` (Testcontainers) și de `docker compose`.
-- Funcția `code` din „setup comun” (`FEATURES.md` al proiectului) acoperă în acea sesiune comanda `code` a VS Code; deschizi VS Code din alt terminal.
+| Pas | Nou aici (cel mult unul) | Cum îl înveți (agentic) | Dificultate | În planul tău `booking` |
+|---|---|---|---|---|
+| start | — | — | 1 / 5 | — |
+| A1, A2 | — (știi tot) | — | 1 / 5 | F1: `PUT` schedule, `POST` frizer |
+| A3, A4 | unealtă: skill scos din codul tău | îl compari cu `spring-endpoint-e2e`; greșeala plantată | 2 / 5 | F1: restul rutelor |
+| B1 `school` | tehnologie: Flyway | agentul îți arată `dba80c1` din model; tu citești `flyway_schema_history` și strici o migrare aplicată | 2 / 5 | F2 al tău (îl poți face după B1) |
+| B2 `school` | tehnologie: Testcontainers | `382220a` din model; `docker ps` în timpul testelor; `mvn test` față de `mvn verify` | 3 / 5 | F5 |
+| B3 `library` | — | — | 2 / 5 | — |
+| F2.1 | unealtă: subagent | agentul îți explică diferența față de skill; tu verifici că nu poate scrie | 3 / 5 | — |
+| F2.2 `school` | tehnologie: paginare în bază | `af120a9` din model; `show-sql` arată `limit` și `count` | 3 / 5 | nu apare în plan |
+| F2.3 `library` | tehnologie: many-to-many | citești `book_authors` din bază | 3 / 5 | nu apare în plan |
+| F3 | Spring Security + JWT, apoi Keycloak, apoi subagentul `builder` — pași separați | la fel: modelul + verificările tale | 4 / 5 | F3; Keycloak = F14 |
+| F4 | reguli în tranzacție; hook-urile le ai, le repari | la fel | 3 / 5 | F5 |
+| U | Playwright, apoi workflow | la fel | 3 / 5 | U1–U4 |
+| O | compose, nginx, CI, apoi plugin | la fel | 4 / 5 | F5 |
+| F5, F6 | MCP, apoi RAG | la fel | 4 / 5 | F7–F8; RAG nu e în plan |
 
 ## Pe disc
 
 ```
-C:\projects-ai\                 rădăcina ta (alt nume e în regulă, fără spații)
-  <folderul de lucru>\           folderul de lucru = repo-ul `agentic-toolkit`; Claude pornit mereu de aici
-    CLAUDE.md  .gitignore  .gitattributes
-    .claude\                    skills, agents, hooks, workflows, settings.json
-    agentic-online-shop\                modelul, doar de citit
-    agentic-online-school\              de construit
-    agentic-online-library\             de construit
-    probe-shop\                 clonă locală a modelului, pentru probe (fișa 00)
-C:\agentic-plugins\             repo `agentic-plugins`, clonat abia la fișa 04
-C:\agentic-docs\                repo `agentic-docs` (fișele)
+C:\mycode\projects\            folderul de lucru = repo-ul agentic-toolkit; Claude pornește mereu de aici
+  CLAUDE.md  .gitignore  .gitattributes
+  .claude\                     skills, hooks, settings.json (de la F2 și agents)
+  booking\                     proiectul tău, cu CLAUDE.md-ul lui; aici începe fiecare pas
+  agentic-online-shop\         modelul, doar de citit
+  agentic-online-school\       aici folosești unealta
+  agentic-online-library\      aici folosești unealta
+C:\agentic-docs\               fișa asta, în afara folderului de lucru
 ```
 
-- Trusa: `agentic-toolkit`, clonat într-un folder oricum numit; acela e folderul de lucru. Proiectele se clonează înăuntru, fără al doilea argument: `agentic-online-shop`, `agentic-online-school`, `agentic-online-library`. Lista albă din `.gitignore` le ignoră; fiecare e repo separat (`git -C agentic-online-school …`). Comenzile exacte sunt în `00-PORNIRE.md`.
-- Fiecare proiect are `<proiect>-api`, `-ai`, `-client`, `-ops`, `-docs`. Modelul tău are UN singur client; același stack îl alegi și în `online-school` și `online-library`.
-- Piesele și harta se comit direct din `.claude/` și `CLAUDE.md`, fără copiere. La fișa 04 piesele pleacă din `.claude/` în `agentic-plugins`, repo separat folosit din CI.
-- `.claude/settings.local.json` (permisiunile tale, căi de pe mașină) nu se comite niciodată.
+Fiecare proiect e repo separat, cu ramurile și PR-urile lui. Trusa (`CLAUDE.md` + `.claude\`) se comite din folderul de lucru.
 
-## `agentic-docs` nu se dă agentului
+## Ce ai deja
 
-Acest repo conține greșelile plantate și răspunsurile așteptate. Dacă agentul le citește, probele nu mai dovedesc nimic. Îl citești pe GitHub sau îl clonezi în afara folderului de lucru (de exemplu `C:\agentic-docs`). Nu se dă agentului: fără `--add-dir`, fără copiere în folderul de lucru, fără lipit din el în prompt. Promptul îl scrii tu, din fișă, cu cuvintele tale.
+- **4 hook-uri** îmbinate (`guard-model`, `guard-secrets`, `guard-git`, `guard-migrations`): sunt ale tale și rămân active. Le reluăm la F4; acolo reparăm `guard-secrets` (nu mai prinde un token într-un `.md`) și revine `stop-tests`.
+- **14 skill-uri**: nu le atingi acum. Când scoți `spring-endpoint` la A3, îl compari cu `spring-endpoint-e2e` și păstrezi unul singur. Cele `react-*` vin la U.
+- **`booking`**: F1 are încă rute din `booking-docs/openapi.yaml` fără controller. De acolo începem.
