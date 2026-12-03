@@ -248,4 +248,4 @@ Cursul „Java F1” rămâne în bază; îl folosești la F2.
 
 ## Ce urmează
 
-F3 vine după ce închizi F2. Tabelul traseului e în `README.md`.
+După F2 continui cu `PASI-2.md` (baza cu istoric, conturile), apoi `PASI-3.md` (hook-uri, workflow, F4), `PASI-4.md` (clientul), `PASI-5.md` (CI, compose, plugin) și `PASI-6.md` (metrici, MCP, RAG). Tabelul traseului e în `README.md`.
