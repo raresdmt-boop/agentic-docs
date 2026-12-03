@@ -2,7 +2,7 @@
 
 După `PASI-5.md`. Trusa e plugin; un feature îl dai lui `feature-az`, un ecran lui `ecran-az`. Tu verifici.
 
-Ce NU e în fișă: Grafana și Prometheus de pe server (F6), contul de agent și propunerile (F8), al doilea serviciu, Kafka, tracing, Kong (F9–F15). Vezi „Unde ne oprim”.
+Ce NU e în fișă: Grafana și Prometheus de pe server (F6), contul de agent și propunerile (F8), al doilea serviciu, Kafka, tracing, nginx ca singură poartă (F9–F15). Vezi „Unde ne oprim”.
 
 ---
 
@@ -141,6 +141,6 @@ claude mcp add --transport http --header "Authorization: Bearer $FRIZER1" bookin
 
 - **F5 pe server, F6 cu Grafana, U3 cu „Ziua salonului” pe server:** cer EC2, domeniu și certificat.
 - **F8–F10** (propuneri aprobate de client, agentul ca al doilea serviciu, agentul cu Claude): se pot face local, cu aceeași trusă, dar pașii lor nu sunt scriși încă.
-- **F11–F15** (Kafka, serviciu desprins, tracing, Keycloak, Kong): fiecare cere infrastructură nouă în compose.
+- **F11–F15** (Kafka, serviciu desprins, tracing, Keycloak, nginx ca singură poartă): fiecare cere infrastructură nouă în compose.
 
 Pentru fiecare dintre ele forma rămâne aceeași: contractul întâi, „Înțelege întâi”, `feature-az`, „Gata când” din `PLAN.pdf`, „Dovada că ai înțeles”.
